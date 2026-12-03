@@ -1,0 +1,30 @@
+{
+  "dataset_rows": 6000,
+  "positive_rate": 0.4261666666666667,
+  "train_rows": 3840,
+  "validation_rows": 960,
+  "test_rows": 1200,
+  "best_model": "logistic_regression",
+  "validation_f1": {
+    "logistic_regression": 0.5746606334841629,
+    "random_forest": 0.526867627785059
+  },
+  "test_metrics": {
+    "accuracy": 0.5658333333333333,
+    "precision": 0.4913494809688581,
+    "recall": 0.5557729941291585,
+    "f1": 0.5215794306703397,
+    "roc_auc": 0.6183782616969487,
+    "confusion_matrix": [
+      [
+        395,
+        294
+      ],
+      [
+        227,
+        284
+      ]
+    ]
+  },
+  "warning": "Synthetic-label evaluation only; not validated on real bookings."
+}

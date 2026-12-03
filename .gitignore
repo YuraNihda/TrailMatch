@@ -1,0 +1,51 @@
+# ── OS / IDE ─────────────────────────────
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# ── Secrets / env ────────────────────────
+.env
+.env.*
+!.env.example
+*.local
+
+# ── Python ───────────────────────────────
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+*.egg-info/
+
+# ── Local databases ──────────────────────
+*.db
+*.sqlite3
+
+# ── Backend data imports (only the sample is tracked) ──
+backend/data/*.json
+!backend/data/sample_data.json
+
+# ── ML: outputs of `python -m src.pipeline` ──
+ml/outputs/
+outputs/
+.ipynb_checkpoints/
+*.ml
+
+# ── Node / frontend ──────────────────────
+node_modules/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+npm-debug.log*
+frontend/.design-backup/
+
+# ── External ML service checkout (see docker-compose.yml) ──
+ml_service/*
+!ml_service/.gitkeep

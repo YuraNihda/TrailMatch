@@ -1,0 +1,197 @@
+{
+  "users": [
+    {
+      "email": "manager@example.com",
+      "full_name": "Ім'я Менеджера",
+      "role": "manager",
+      "password": "change-me-please-1"
+    },
+    {
+      "email": "tourist@example.com",
+      "full_name": "Тест Турист",
+      "role": "tourist",
+      "password": "change-me-please-2"
+    }
+  ],
+  "guides": [
+    {
+      "name": "Тарас Бойко",
+      "bio": "Головний гід, сертифікований рятувальник.",
+      "experience_years": 12,
+      "photo_url": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&q=80&w=1000"
+    }
+  ],
+  "tours": [
+    {
+      "slug": "hoverla-classic",
+      "title": "Говерла: класичний підйом",
+      "region": "Чорногора",
+      "difficulty": "moderate",
+      "duration_days": 1,
+      "distance_km": 14,
+      "elevation_gain_m": 1000,
+      "max_altitude_m": 2061,
+      "description": "Одноденний підйом на найвищу вершину України зі старту в Заросляку. Стежка добре марковлена, підходить для підготовлених початківців.",
+      "tags": [
+        "однодений",
+        "вершина",
+        "гори"
+      ],
+      "required_documents": "Паспорт або ID-картка",
+      "included": [
+        "Гід",
+        "Страхування",
+        "Аптечка"
+      ],
+      "checklist": [
+        "Трекінгове взуття",
+        "Вода 1.5 л",
+        "Дощовик"
+      ],
+      "photo_urls": [
+        "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&q=80&w=1000"
+      ],
+      "status": "published",
+      "created_by": "manager@example.com",
+      "departures": [
+        {
+          "start_date": "2027-06-12",
+          "price_uah": 2200,
+          "capacity": 12,
+          "guide": "Тарас Бойко"
+        },
+        {
+          "start_date": "2027-06-26",
+          "price_uah": 2200,
+          "capacity": 12,
+          "guide": "Тарас Бойко"
+        }
+      ],
+      "category": "Гори",
+      "departure_city": "Івано-Франківськ",
+      "accommodation": "Без ночівлі"
+    },
+    {
+      "slug": "synevyr-weekend",
+      "title": "Синевир: озеро, ліс і водоспад",
+      "region": "Закарпаття",
+      "difficulty": "easy",
+      "duration_days": 2,
+      "distance_km": 18,
+      "elevation_gain_m": 500,
+      "max_altitude_m": 1000,
+      "description": "Спокійний вікенд: озеро Синевир, водоспад Шипіт і ліси Національного парку.",
+      "category": "Озера",
+      "departure_city": "Львів",
+      "accommodation": "Хостел",
+      "tags": [
+        "озера",
+        "водоспади",
+        "ліси",
+        "вікенд"
+      ],
+      "required_documents": "Паспорт або ID-картка",
+      "included": [
+        "Гід",
+        "Страхування"
+      ],
+      "checklist": [
+        "Вода 1.5 л",
+        "Дощовик"
+      ],
+      "photo_urls": [],
+      "status": "published",
+      "created_by": "manager@example.com",
+      "departures": [
+        {
+          "start_date": "2027-07-03",
+          "price_uah": 3100,
+          "capacity": 15,
+          "guide": "Тарас Бойко"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "position": 1,
+      "key": "experience",
+      "kind": "choice",
+      "text": "Який у вас досвід походів?",
+      "options": [
+        {
+          "value": "beginner",
+          "label": "Початківець"
+        },
+        {
+          "value": "intermediate",
+          "label": "Середній"
+        },
+        {
+          "value": "advanced",
+          "label": "Досвідчений"
+        }
+      ]
+    },
+    {
+      "position": 2,
+      "key": "budget",
+      "kind": "number",
+      "text": "Який ваш бюджет на одну людину, ₴?"
+    },
+    {
+      "position": 3,
+      "key": "departure_city",
+      "kind": "choice",
+      "text": "Звідки вам зручно вирушати?",
+      "options": [
+        {
+          "value": "Київ",
+          "label": "Київ"
+        },
+        {
+          "value": "Львів",
+          "label": "Львів"
+        },
+        {
+          "value": "Івано-Франківськ",
+          "label": "Івано-Франківськ"
+        },
+        {
+          "value": "Чернівці",
+          "label": "Чернівці"
+        }
+      ]
+    },
+    {
+      "position": 4,
+      "key": "travel_dates",
+      "kind": "date_range",
+      "text": "Коли хочете поїхати? Вкажіть дати або період"
+    },
+    {
+      "position": 5,
+      "key": "interests",
+      "kind": "multi_choice",
+      "text": "Які теми чи активності вас цікавлять?",
+      "options": [
+        {
+          "value": "озера",
+          "label": "Озера"
+        },
+        {
+          "value": "гори",
+          "label": "Гори"
+        },
+        {
+          "value": "водоспади",
+          "label": "Водоспади"
+        },
+        {
+          "value": "ліси",
+          "label": "Ліси"
+        }
+      ]
+    }
+  ]
+}

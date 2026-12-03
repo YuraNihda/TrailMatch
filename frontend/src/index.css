@@ -1,0 +1,26 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { -webkit-font-smoothing: antialiased; }
+  body { @apply bg-white text-ink; }
+}
+
+@layer components {
+  /* legacy helpers (kept so older markup still renders in the new palette) */
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn-primary { @apply btn bg-navy text-white hover:bg-navy-600; }
+  .btn-outline { @apply btn border border-navy text-navy hover:bg-navy-50; }
+  .input { @apply w-full rounded-lg border border-zinc-500 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/30; }
+  .card { @apply rounded-2xl bg-white shadow-card; }
+
+  /* slim navy scrollbar used in the tour side lists */
+  .tm-scroll { scrollbar-width: thin; scrollbar-color: #092B4E transparent; }
+  .tm-scroll::-webkit-scrollbar { width: 6px; }
+  .tm-scroll::-webkit-scrollbar-thumb { background: #092B4E; border-radius: 999px; }
+  .tm-scroll::-webkit-scrollbar-track { background: transparent; }
+
+  .no-scrollbar { scrollbar-width: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+}

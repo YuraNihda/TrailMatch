@@ -1,0 +1,50 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: trailmatch
+      POSTGRES_PASSWORD: trailmatch   # local dev only
+      POSTGRES_DB: trailmatch
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U trailmatch"]
+      interval: 5s
+      retries: 10
+
+  # Recommendation engine (separate repo, NOT copied into ./backend). Built from a pinned commit;
+  # to work from a local checkout instead, clone it to ./ml_service and use `context: ./ml_service/trailmatch_ml`.
+  # ASSUMPTIONS to verify against the ML repo: Dockerfile lives in trailmatch_ml/, the service listens
+  # on 8001, reads its API key from API_KEY and exposes GET /health.
+  # Only needed for ML_MODE=http. The default ML_MODE=local runs model.joblib inside the api container.
+  # Start it explicitly with: docker compose --profile ml-http up --build
+  ml:
+    profiles: ["ml-http"]
+    build:
+      context: https://github.com/AChervinska/TrailMatch-ML.git#48d3bb599309db6bd9bb265d5f85a783326ea604:trailmatch_ml
+    environment:
+      API_KEY: ${ML_API_KEY:-}
+    expose: ["8000"]          # internal network only: no host port is published
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 10s
+      retries: 6
+
+  api:
+    build: ./backend
+    env_file: .env
+    depends_on:
+      db: {condition: service_healthy}
+    ports: ["127.0.0.1:8000:8000"]
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:8080"  # Замініть перше 3000 на порт, де хочете відкривати сайт у браузері
+    depends_on:
+      - api
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+
+volumes:
+  pgdata:
