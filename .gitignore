@@ -49,3 +49,6 @@ frontend/.design-backup/
 # ── External ML service checkout (see docker-compose.yml) ──
 ml_service/*
 !ml_service/.gitkeep
+
+# ── Test runs (JUnit XML is uploaded by CI; the cycle evidence copy lives in ml/reports/test-cycle/) ──
+output/

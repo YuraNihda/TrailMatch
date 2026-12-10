@@ -294,6 +294,9 @@ class RecommendationsOut(BaseModel):
     is_mock: bool
     items: list[RecommendedTour]
     model_version: str | None = None  # sha256 prefix of model.joblib when ML_MODE=local
+    # Model contract fallback: "low_confidence" = no tour reached the model's decision threshold, so the items are
+    # popular tours instead of personal recommendations (the UI says so). None = items are the model's output.
+    fallback: Literal["low_confidence"] | None = None
 
 
 class SubmissionOut(BaseModel):

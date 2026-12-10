@@ -1,0 +1,3 @@
+timestamp_utc,test_set,fingerprint,model_version,purpose
+2026-12-10T12:43:57+00:00,test-v1,05f243916c016573,0.2.0,final evaluation of candidate v0.2 (single use)
+2026-12-10T12:48:53+00:00,test-v1,05f243916c016573,0.2.0,pipeline_v2 training report of the same candidate v0.2 (numbers identical to evaluate.py; no tuning on test)

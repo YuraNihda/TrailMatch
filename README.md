@@ -78,6 +78,35 @@ python -m pytest -q
 python -m src.pipeline --rows 6000 --output outputs   # перенавчання; outputs/ ігнорується git
 ```
 
+### Якість ML (Sprint 5): тести, оцінка, журнал експериментів
+
+Поточна модель у продукті: **v0.1** (`backend/app/ml/artifacts/model.joblib`). Кандидат: **v0.2**
+(`ml/src/pipeline_v2.py`, +9 ознак збігу), дані `synth-v1`, тестовий набір `test-v1` (20%, seed 42).
+
+```bash
+cd ml
+pip install -r requirements.txt
+python -m pytest -q --junitxml=output/junitxml_report_ml.xml   # 20 тестів: дані, пайплайн, поведінкові (MFT/INV/DIR)
+python -m src.experiments          # журнал reports/experiments.csv (лише train/validation, test не читається)
+python -m src.pipeline_v2          # артефакт artifacts/v0.2/model.joblib + metrics.json (поріг 0.32)
+python -m src.evaluate             # звіт reports/validation_v0.2.{md,json}: драбина базових ліній, 95% CI (бутстрап 1000),
+                                   # зрізи, калібрування (ECE), 20 найвпевненіших помилок, ворота якості
+```
+
+Очікувані числа (seed 42): ROC-AUC кандидата 0.740 [0.712; 0.767], recall(«підходить») 0.865, ECE 0.062.
+Кожне звернення до `test-v1` дописується в `ml/reports/test_access_log.csv` (у тестах і CI — `--no-log`).
+
+Бекенд (контракт моделі, 81 тест):
+
+```bash
+cd backend
+pytest -q --junitxml=output/junitxml_report_backend.xml    # tests/test_contract_ml.py — тести контракту TC-SRV-01…09
+```
+
+Модель v0.2 вмикається змінними `ML_MODEL_PATH=app/ml/artifacts/v0.2/model.joblib` і
+`ML_METRICS_PATH=app/ml/artifacts/v0.2/metrics.json` (див. `.env.example`); порожні значення = відкат на v0.1.
+Якщо жоден тур не досягає порогу моделі, `POST /quiz/submissions` повертає популярні тури з `"fallback": "low_confidence"`.
+
 ## CI/CD
 
 Workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) містить jobs:
