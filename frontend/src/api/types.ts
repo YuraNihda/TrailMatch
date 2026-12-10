@@ -27,6 +27,13 @@ export interface Booking {
 export type QuizKind = "choice" | "multi_choice" | "number" | "date_range" | "text";
 export interface QuizQuestion { id: number; position: number; key?: string | null; kind: QuizKind; text: string; options: { value: string; label: string }[] }
 export interface RecommendedTour { card: DepartureCard; score: number; reasons: string[] }
-export interface Recommendations { source: string; is_mock: boolean; items: RecommendedTour[] }
+export interface Recommendations {
+  source: string;
+  is_mock: boolean;
+  items: RecommendedTour[];
+  model_version?: string | null;
+  // Model contract: "low_confidence" = the model was not sure about any tour, items are popular tours instead.
+  fallback?: "low_confidence" | null;
+}
 export interface Submission { id: number; experience_level: string; budget_max_uah: number | null; answers: Record<string, string>; created_at: string }
 export type ExperienceLevel = "beginner" | "intermediate" | "advanced";
