@@ -72,7 +72,7 @@ Confusion matrix [[TN, FP], [FN, TP]]: [[280, 409], [69, 442]]
 - DIR-2 price above budget lowers score: 1.000 (min 0.95) -> PASS
 - DIR-3 no free seats lowers score: 1.000 (min 0.95) -> PASS
 
-Latency (60 rows): {'p50': 7.637449999947421, 'p95': 8.329669999557154}
+Latency (60 rows): {'p50': 7.887100000061764, 'p95': 8.464205000245784}
 
 ## Gates
 

@@ -161,3 +161,24 @@ def test_unknown_tour_from_model_never_reaches_client_TC_SRV_09(client, seeded, 
     use(Rogue())
     ids = [i["card"]["tour_id"] for i in client.post(QUIZ, json={"experience_level": "advanced"}).json()["items"]]
     assert 999_999 not in ids and len(ids) == 1
+
+
+@pytest.mark.parametrize(("budget", "status"), [(1, 200), (0, 422), (1_000_000, 200), (1_000_001, 422)])
+def test_budget_boundaries_TC_APP_05(client, seeded, use, v02, budget, status):
+    """Boundary values of budget_max_uah (gt=0, le=1_000_000): just inside -> 200, just outside -> 422."""
+    use(v02)
+    r = client.post(QUIZ, json={"experience_level": "intermediate", "budget_max_uah": budget})
+    assert r.status_code == status, r.text
+
+
+@pytest.mark.xfail(reason="BUG-05: prediction logging is not best-effort for providers without full ModelInfo",
+                   strict=True)
+def test_logging_failure_never_breaks_response_TC_SRV_10(client, seeded, use):
+    class NoName(_Unsure):
+        info = SimpleNamespace(threshold=None, version="x", sha256="2" * 64)  # no name/algorithm/metrics/path
+
+        def recommend(self, profile, candidates, limit):
+            return [Recommendation(candidates[0].tour_id, 0.9, ("ok",))]
+
+    use(NoName())
+    assert client.post(QUIZ, json={"experience_level": "advanced"}).status_code == 200
