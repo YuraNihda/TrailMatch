@@ -125,6 +125,7 @@ class Departure(Base):
     price_uah: Mapped[int] = mapped_column(Integer)  # per person, whole UAH
     capacity: Mapped[int] = mapped_column(Integer)
     status: Mapped[DepartureStatus] = mapped_column(_enum(DepartureStatus), default=DepartureStatus.open)
+    meeting_point: Mapped[str | None] = mapped_column(String(200))  # T-18: shown in the confirmation letter
     tour: Mapped[Tour] = relationship(back_populates="departures")
     guide: Mapped[Guide | None] = relationship()
     __table_args__ = (
@@ -160,6 +161,18 @@ class Payment(Base):
     amount_uah: Mapped[int] = mapped_column(Integer)
     status: Mapped[PaymentStatus] = mapped_column(_enum(PaymentStatus))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class EmailOutbox(Base):
+    """T-18: letters queued for delivery. A real SMTP/ESP sender picks rows with sent_at IS NULL."""
+    __tablename__ = "email_outbox"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    booking_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("bookings.id"), index=True)
+    to_email: Mapped[str] = mapped_column(String(254))
+    subject: Mapped[str] = mapped_column(String(200))
+    body: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class Review(Base):

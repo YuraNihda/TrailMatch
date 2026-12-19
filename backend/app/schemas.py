@@ -209,6 +209,7 @@ class DepartureIn(StrictIn):
     price_uah: int = Field(gt=0, le=1_000_000)
     capacity: int = Field(gt=0, le=200)
     guide_id: int | None = None
+    meeting_point: str | None = Field(default=None, max_length=200)
 
 
 # ---------- bookings / payments ----------

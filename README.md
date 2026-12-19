@@ -96,7 +96,7 @@ python -m src.evaluate             # звіт reports/validation_v0.2.{md,json}:
 Очікувані числа (seed 42): ROC-AUC кандидата 0.740 [0.712; 0.767], recall(«підходить») 0.865, ECE 0.062.
 Кожне звернення до `test-v1` дописується в `ml/reports/test_access_log.csv` (у тестах і CI — `--no-log`).
 
-Бекенд (контракт моделі, 86 тестів: 85 passed + 1 очікуваний xfail BUG-05):
+Бекенд (контракт моделі, 91 тест: 90 passed + 1 очікуваний xfail BUG-05):
 
 ```bash
 cd backend
@@ -134,7 +134,7 @@ python -m src.evaluate --no-log                 # → reports/validation_v0.2.{m
 Очікується: ROC-AUC 0.740 [0.712; 0.767], recall 0.865, ECE 0.062 (ворота ECE ≤ 0.05 не пройдено — тому відсотки в UI не показуються).
 Артефакти для API (`backend/app/ml/artifacts/v0.2/`) збігаються з `ml/artifacts/v0.2/` (перевіряє тест TC_SRV_06).
 
-**Регресія перед релізом:** `cd backend && pytest -q` (85 passed, 1 xfailed), `cd ml && pytest -q` (20 passed), `cd frontend && npm test` (3 passed).
+**Регресія перед релізом:** `cd backend && pytest -q` (90 passed, 1 xfailed), `cd ml && pytest -q` (20 passed), `cd frontend && npm test` (3 passed).
 
 ## CI/CD
 
