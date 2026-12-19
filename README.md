@@ -94,13 +94,13 @@ python -m src.evaluate             # звіт reports/validation_v0.2.{md,json}:
 ```
 
 Очікувані числа (seed 42): ROC-AUC кандидата 0.740 [0.712; 0.767], recall(«підходить») 0.865, ECE 0.062.
-Кожне звернення до `test-v1` дописується в `ml/reports/test_access_log.csv` (у тестах і CI — `--no-log`).
+Кожне звернення до `test-v1` дописується в `ml/reports/test_access_log.csv` (у тестах і CI - `--no-log`).
 
 Бекенд (контракт моделі, 91 тест: 90 passed + 1 очікуваний xfail BUG-05):
 
 ```bash
 cd backend
-pytest -q --junitxml=output/junitxml_report_backend.xml    # tests/test_contract_ml.py — тести контракту TC-SRV-01…09
+pytest -q --junitxml=output/junitxml_report_backend.xml    # tests/test_contract_ml.py - тести контракту TC-SRV-01…09
 ```
 
 Модель v0.2 вмикається змінними `ML_MODEL_PATH=app/ml/artifacts/v0.2/model.joblib` і
@@ -110,7 +110,7 @@ pytest -q --junitxml=output/junitxml_report_backend.xml    # tests/test_contract
 ## Реліз MVP (v1.0.0): запуск і повторення оцінки моделі
 
 Версія застосунку `v1.0.0` = модель **v0.2.0** (`synth-v1`, поріг 0.32) + бекенд + фронтенд.
-Рішення про випуск моделі — «з умовами» (див. модельну картку); затверджує PO.
+Рішення про випуск моделі - «з умовами» (див. модельну картку); затверджує PO.
 
 **Запуск (Docker, найпростіше):**
 
@@ -120,18 +120,18 @@ docker compose up --build               # API http://127.0.0.1:8000/docs, фро
 docker compose exec api python scripts/seed.py   # демо-дані (тури, відправлення)
 ```
 
-Без Docker — розділи «Backend локально» і «Frontend локально» вище (потрібні Python 3.12 і Node 20).
+Без Docker - розділи «Backend локально» і «Frontend локально» вище (потрібні Python 3.12 і Node 20).
 
 **Повторити оцінку моделі** (відтворюється з seed 42, ~1–2 хв):
 
 ```bash
 cd ml
 pip install -r requirements.txt
-python -m src.pipeline_v2                       # навчання → artifacts/v0.2/{model.joblib,metrics.json}
-python -m src.evaluate --no-log                 # → reports/validation_v0.2.{md,json}; --no-log не дописує журнал звернень до test-v1
+python -m src.pipeline_v2                       # навчання -> artifacts/v0.2/{model.joblib,metrics.json}
+python -m src.evaluate --no-log                 # -> reports/validation_v0.2.{md,json}; --no-log не дописує журнал звернень до test-v1
 ```
 
-Очікується: ROC-AUC 0.740 [0.712; 0.767], recall 0.865, ECE 0.062 (ворота ECE ≤ 0.05 не пройдено — тому відсотки в UI не показуються).
+Очікується: ROC-AUC 0.740 [0.712; 0.767], recall 0.865, ECE 0.062 (ворота ECE ≤ 0.05 не пройдено - тому відсотки в UI не показуються).
 Артефакти для API (`backend/app/ml/artifacts/v0.2/`) збігаються з `ml/artifacts/v0.2/` (перевіряє тест TC_SRV_06).
 
 **Регресія перед релізом:** `cd backend && pytest -q` (90 passed, 1 xfailed), `cd ml && pytest -q` (20 passed), `cd frontend && npm test` (3 passed).
@@ -142,7 +142,7 @@ Workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) містить j
 `backend` (ruff, pytest, bandit, pip-audit), `ml` (pytest), `frontend` (typecheck, vitest, build, audit)
 та `docker` (збірка образів без push).
 
-Він запускається на кожен **pull request**, push у `main` і вручну (Actions → ci → Run workflow).
+Він запускається на кожен **pull request**, push у `main` і вручну (Actions -> ci -> Run workflow).
 Крок `ruff` поки не блокує (BUG-04: 48 зауважень базового коду); `pytest` усіх шарів блокує.
 
 ## Важливо
