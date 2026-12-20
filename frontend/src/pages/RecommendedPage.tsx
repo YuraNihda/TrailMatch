@@ -34,7 +34,7 @@ export function RecommendedPage() {
 
           {data?.fallback === "low_confidence" && (
             <p role="status" className="mx-auto mt-6 max-w-2xl rounded-xl border border-sky-200 bg-sky-50 p-3 text-center text-sm text-sky-900">
-              Ми не впевнені, що якийсь тур точно під вас. Показуємо популярні посильні тури — уточніть відповіді
+              Ми не впевнені, що якийсь тур точно під вас. Показуємо популярні посильні тури. Уточніть відповіді
               у квізі (бюджет, тривалість, інтереси), щоб отримати персональний підбір.
             </p>
           )}
