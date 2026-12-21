@@ -114,6 +114,7 @@ class DepartureOut(BaseModel):
     capacity: int
     seats_left: int
     guide: GuideOut | None
+    meeting_point: str | None = None
 
 
 class TourBase(BaseModel):

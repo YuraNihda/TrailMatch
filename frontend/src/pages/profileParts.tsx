@@ -44,6 +44,8 @@ export interface SubmissionApi {
 export interface QuestionApi {
   id: number;
   position: number;
+  key?: string | null;
+  kind?: string;
   text: string;
   options: { value: string; label: string }[];
 }
@@ -168,7 +170,8 @@ export function BookingRow({ b, isPast, alreadyReviewed, paying, onPay, onReview
   const holdActive = !!b.hold_expires_at && new Date(b.hold_expires_at) > new Date();
   const needsPayment = !isPast && b.status !== "confirmed" && holdActive;
   const canReview = isPast && b.status === "confirmed" && !alreadyReviewed;
-  const tone = b.status === "confirmed" ? "good" : needsPayment ? "warn" : b.status === "expired" || b.status === "cancelled" ? "bad" : "neutral";
+  const holdExpired = b.status === "pending_payment" && !holdActive;
+  const tone = b.status === "confirmed" ? "good" : needsPayment ? "warn" : b.status === "expired" || b.status === "cancelled" || holdExpired ? "bad" : "neutral";
 
   return (
     <article className={glass + " flex flex-col gap-4 p-3 sm:flex-row sm:items-center sm:p-2.5"}>
@@ -180,7 +183,7 @@ export function BookingRow({ b, isPast, alreadyReviewed, paying, onPay, onReview
         <h3 className="mt-1 truncate text-lg font-bold text-ink">{b.tour_title}</h3>
         <p className="mt-1 text-[11px] text-zinc-600">Учасників: {b.participants}</p>
         <div className="mt-2 flex flex-wrap items-center gap-3">
-          <Badge tone={tone}>{BOOKING_STATUS[b.status] ?? b.status}</Badge>
+          <Badge tone={tone}>{holdExpired ? "Час на оплату минув" : BOOKING_STATUS[b.status] ?? b.status}</Badge>
           {needsPayment && b.hold_expires_at && (
             <span className="text-[11px] text-zinc-600">
               Місце утримується до {new Date(b.hold_expires_at).toLocaleTimeString("uk-UA", { hour: "2-digit", minute: "2-digit" })}

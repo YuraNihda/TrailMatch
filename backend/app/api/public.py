@@ -123,11 +123,17 @@ def my_recommendations(user: User = Depends(get_current_user), db: Session = Dep
 
 
 # ---------------- bookings ----------------
+def _utc(dt):
+    """SQLite returns naive datetimes: mark them as UTC so clients do not read them as local time."""
+    from datetime import timezone
+    return dt.replace(tzinfo=timezone.utc) if dt is not None and dt.tzinfo is None else dt
+
+
 def _booking_out(b: Booking) -> BookingOut:
     return BookingOut(
         id=b.id, departure_id=b.departure_id, tour_id=b.departure.tour_id,
         tour_title=b.departure.tour.title, start_date=b.departure.start_date,
-        participants=b.participants, status=b.status, hold_expires_at=b.hold_expires_at, total_uah=b.total_uah,
+        participants=b.participants, status=b.status, hold_expires_at=_utc(b.hold_expires_at), total_uah=b.total_uah,
     )
 
 

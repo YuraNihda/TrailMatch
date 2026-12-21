@@ -114,8 +114,13 @@ export function ProfilePage() {
       { q: "Бюджет", a: lastSubmission.budget_max_uah ? `до ₴${lastSubmission.budget_max_uah.toLocaleString("uk-UA")}` : "Без обмежень" },
     ];
     for (const [qid, val] of Object.entries(lastSubmission.answers)) {
-      const question = questions.data?.find((x) => String(x.id) === qid);
-      rows.push({ q: question?.text ?? `Питання ${qid}`, a: question?.options.find((o) => o.value === val)?.label ?? val });
+      const question = questions.data?.find((x) => x.key === qid || String(x.id) === qid);
+      if (!question || qid === "experience" || qid === "budget") continue; // experience and budget are shown above
+      const label = (v: string) => question.options.find((o) => o.value === v)?.label ?? v;
+      const text = question.kind === "date_range"
+        ? val.split("/").map((d) => new Date(d).toLocaleDateString("uk-UA", { day: "numeric", month: "long", year: "numeric" })).join(" - ")
+        : val.split(",").map((v) => label(v.trim())).join(", ");
+      rows.push({ q: question.text, a: text });
     }
     return rows;
   }

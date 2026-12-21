@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
-import { Link, Navigate, useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { Navigate, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { ApiError, messageFor } from "../api/errors";
 import { useAuth } from "../auth/AuthContext";
+import { Logo } from "../shared/Logo";
 
 /* Full-screen auth page (mockups "Login" / "Sign up"): form on the left, rounded photo on the right. */
 
@@ -184,9 +185,7 @@ export function LoginPage() {
     <div className="grid min-h-screen bg-white lg:grid-cols-[56%_44%]">
       {/* Form side */}
       <div className="flex flex-col px-6 pb-12 pt-8 sm:px-12 lg:pl-[110px] lg:pr-12 lg:pt-9">
-        <Link to="/" className="self-start text-[32px] font-semibold tracking-tight text-ink/85 transition hover:text-navy">
-          TrailMatch
-        </Link>
+        <Logo className="self-start text-[32px]" size={44} />
 
         <div className="flex flex-1 items-center py-10">
           <div className={"w-full " + (isLogin ? "max-w-[512px]" : "max-w-[640px]")}>

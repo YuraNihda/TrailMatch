@@ -45,6 +45,15 @@ SEED_PASSWORD = "TrailMatch-dev-2026"  # dev only; printed at the end
 DOMAIN = "example.com"  # reserved domain: realistic names, no real mailboxes
 
 
+TOUR_IMG_DIR = Path(__file__).resolve().parents[2] / "frontend" / "public" / "img" / "tours"
+
+
+def tour_photos(slug: str) -> list[str]:
+    """Hero photo + optional gallery photo, generated per tour and served by the frontend as static files."""
+    names = [f"{slug}.jpg", f"{slug}-2.jpg"]
+    return [f"/img/tours/{n}" for n in names if (TOUR_IMG_DIR / n).exists()]
+
+
 def unsplash(photo_id: str) -> str:
     return f"https://images.unsplash.com/{photo_id}?auto=format&fit=crop&q=80&w=1200"
 
@@ -323,6 +332,38 @@ QUIZ = [
 ]
 
 
+MEET = {
+    "Київ": "залізничного вокзалу (головний вхід)",
+    "Львів": "залізничного вокзалу (головний вхід)",
+    "Івано-Франківськ": "залізничного вокзалу (площа Вокзальна)",
+    "Чернівці": "залізничного вокзалу (головний вхід)",
+}
+
+
+def meeting_point(city: str, days: int) -> str:
+    return f"Біля {MEET[city]}, {city}, збір о {'06:00' if days > 1 else '06:30'}, виїзд о {'06:20' if days > 1 else '06:45'}"
+
+
+def day_text(i: int, n: int, km: int, gain: int, city: str, acc: str, category: str) -> str:
+    km_d = max(1, round(km / n))
+    gain_d = int(round(gain / n, -1))
+    hours = max(1.5, round((km_d / 3.5 + gain_d / 450) * 2) / 2)
+    hrs = f"{hours:g}".replace(".", ",")
+    parts = []
+    if i == 1:
+        parts.append(f"Збір у {city}, інструктаж гіда і перевірка спорядження.")
+    if category == "culture":
+        parts.append(f"Пішохідна частина близько {km_d} км, екскурсії в супроводі гіда, загалом близько {hrs} год.")
+    else:
+        parts.append(f"Орієнтовно {km_d} км і {gain_d} м набору висоти, близько {hrs} год у русі без урахування привалів.")
+    parts.append("Обід на маршруті: беріть із собою перекус і воду.")
+    if i < n:
+        parts.append(f"Ночівля: {acc.lower()}.")
+    else:
+        parts.append(f"Повернення в {city} орієнтовно о 19:00-21:00.")
+    return " ".join(parts)
+
+
 # ------------------------------------------------------------------------------------------- helpers
 def next_weekday(d: date, weekday: int) -> date:
     return d + timedelta(days=(weekday - d.weekday()) % 7)
@@ -338,10 +379,11 @@ def make_tour(row: tuple, author: User, status: TourStatus) -> tuple[Tour, str]:
     tour = Tour(
         slug=slug, title=title, region=region, description=description, difficulty=Difficulty(difficulty),
         difficulty_score=score, duration_days=days, distance_km=km, elevation_gain_m=gain, max_altitude_m=alt,
-        program=[{"day": i, "title": t, "description": ""} for i, t in enumerate(program, start=1)],
+        program=[{"day": i, "title": t, "description": day_text(i, len(program), km, gain, city, accommodation, category)}
+                 for i, t in enumerate(program, start=1)],
         required_documents=DOCS_BORDER if border else DOCS,
         included=INCLUDED[min(days, 3)] if accommodation != "Без ночівлі" else INCLUDED[1],
-        checklist=CHECKLIST[category], photo_urls=[unsplash(RNG.choice(PHOTOS[category]))], tags=tags,
+        checklist=CHECKLIST[category], photo_urls=tour_photos(slug) or [unsplash(RNG.choice(PHOTOS[category]))], tags=tags,
         category=category, departure_city=city, accommodation=accommodation, status=status,
         closed_reason="Лавинна небезпека: маршрут закрито до весни за рекомендацією ДСНС" if status == TourStatus.closed else None,
         created_by=author.id,
@@ -410,13 +452,14 @@ def seed(db: Session, with_predictions: bool) -> None:
         base = row[11]
         for d in past:
             dep = Departure(tour_id=tour.id, guide_id=guide_ids[guide_key], start_date=d,
-                            price_uah=round50(base * RNG.uniform(0.93, 1.0)), capacity=row[12])
+                            price_uah=round50(base * RNG.uniform(0.93, 1.0)), capacity=row[12],
+                            meeting_point=meeting_point(row[6], row[7]))
             db.add(dep)
             past_deps.append((dep, tour, row[5]))
         for k, d in enumerate(future):
             dep = Departure(tour_id=tour.id, guide_id=guide_ids[guide_key], start_date=d,
                             price_uah=round50(base * (1.0, 1.0, 1.06)[k] * RNG.uniform(0.97, 1.03)),
-                            capacity=row[12],
+                            capacity=row[12], meeting_point=meeting_point(row[6], row[7]),
                             status=DepartureStatus.cancelled if (i == 7 and k == 2) else DepartureStatus.open)
             db.add(dep)
             future_deps.append((dep, tour))
@@ -425,7 +468,8 @@ def seed(db: Session, with_predictions: bool) -> None:
         db.add(tour)
         db.flush()
         db.add(Departure(tour_id=tour.id, guide_id=guide_ids[guide_key], start_date=TODAY + timedelta(days=60),
-                         price_uah=row[11], capacity=row[12]))
+                         price_uah=row[11], capacity=row[12],
+                         meeting_point=meeting_point(row[6], row[7])))
     db.flush()
 
     # past bookings -> payments -> reviews (history + social proof)
@@ -474,6 +518,22 @@ def seed(db: Session, with_predictions: bool) -> None:
             db.add(Payment(booking_id=b.id, provider="mock", external_id=f"seed-{b.id.hex[:12]}",
                            amount_uah=b.total_uah, status=PaymentStatus.succeeded))
             n_book += 1
+
+    # abandoned checkouts: expired holds (no payment) make the booking funnel realistic
+    db.flush()
+    taken_pairs = {(b.user_id, b.departure_id) for b in db.scalars(select(Booking))}
+    open_future = [d for d, _ in future_deps if d.status == DepartureStatus.open]
+    n_expired = 0
+    for dep in RNG.sample(open_future, k=min(14, len(open_future))):
+        user = RNG.choice(tourist_users)
+        if (user.id, dep.id) in taken_pairs:
+            continue
+        taken_pairs.add((user.id, dep.id))
+        people = RNG.choice((1, 2))
+        db.add(Booking(user_id=user.id, departure_id=dep.id, participants=people, status=BookingStatus.expired,
+                       total_uah=dep.price_uah * people, hold_expires_at=datetime.now(timezone.utc) - timedelta(hours=RNG.randint(2, 60)),
+                       created_at=datetime.now(timezone.utc) - timedelta(hours=RNG.randint(3, 61))))
+        n_expired += 1
 
     # quiz
     for q in QUIZ:

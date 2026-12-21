@@ -76,3 +76,13 @@ def test_invalid_participants(client, Session, seeded):
     h = login(client, "a@example.com")
     assert _book(client, h, seeded["departure_id"], 0).status_code == 422
     assert _book(client, h, seeded["departure_id"], 99).status_code == 422
+
+
+def test_hold_expiry_is_timezone_aware(client, Session, seeded):
+    """SQLite stores naive datetimes; the API must still send an explicit UTC offset (clients parse it as local otherwise)."""
+    make_user(Session, "tz@example.com")
+    h = login(client, "tz@example.com")
+    r = _book(client, h, seeded["departure_id"], 1)
+    assert r.status_code == 201
+    mine = client.get("/api/v1/bookings/me", headers=h).json()
+    assert mine[0]["hold_expires_at"].endswith(("Z", "+00:00"))

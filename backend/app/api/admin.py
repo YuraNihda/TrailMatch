@@ -74,7 +74,8 @@ def create_departure(tour_id: int, body: DepartureIn, user: User = Depends(requi
     db.commit()
     return DepartureOut(id=dep.id, start_date=dep.start_date, price_uah=dep.price_uah,
                         capacity=dep.capacity, seats_left=dep.capacity,
-                        guide=GuideOut.model_validate(guide) if guide else None)
+                        guide=GuideOut.model_validate(guide) if guide else None,
+                        meeting_point=dep.meeting_point)
 
 
 @router.post("/guides", response_model=GuideOut, status_code=201)

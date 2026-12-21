@@ -11,7 +11,7 @@ export interface DepartureCard {
   duration_days: number; start_date: string; price_uah: number; seats_left: number; cover_photo: string | null;
 }
 export interface Page { items: DepartureCard[]; page: number; page_size: number; total: number }
-export interface DepartureOut { id: number; start_date: string; price_uah: number; capacity: number; seats_left: number; guide: Guide | null }
+export interface DepartureOut { id: number; start_date: string; price_uah: number; capacity: number; seats_left: number; guide: Guide | null; meeting_point?: string | null }
 export interface ProgramDay { day: number; title: string; description: string }
 export interface TourDetail {
   id: number; slug: string; title: string; region: string; description: string; difficulty: Difficulty;
