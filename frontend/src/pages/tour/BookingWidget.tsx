@@ -66,6 +66,12 @@ export function BookingWidget({ tour }: { tour: TourDetail }) {
       <p className="-mt-1">
         <span className="text-2xl">{money(dep.price_uah)}</span> <span className="text-sm text-zinc-600">/особа</span>
       </p>
+      {(dep.guide || dep.meeting_point) && (
+        <ul className="space-y-1 text-xs text-zinc-600">
+          {dep.guide && <li>Гід: {dep.guide.name}</li>}
+          {dep.meeting_point && <li>Точка збору: {dep.meeting_point}</li>}
+        </ul>
+      )}
 
       <div className="flex items-center justify-between rounded-xl border border-zinc-500 px-2 py-1.5">
         <button type="button" className={stepBtn} aria-label="Менше учасників" disabled={soldOut || n <= 1} onClick={() => setN(n - 1)}>−</button>

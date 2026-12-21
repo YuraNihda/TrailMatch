@@ -73,7 +73,7 @@ def test_http_mode_requires_url_and_key():
     with pytest.raises(ValidationError):
         Settings(environment="development", jwt_secret="x" * 40, ml_mode="http")
     s = Settings(environment="production", jwt_secret="x" * 40, ml_mode="http",
-                 ml_service_url="http://ml:8001", ml_api_key="k")
+                 ml_service_url="http://ml:8001", ml_api_key="k", payment_mode="disabled")
     assert s.ml_api_key.get_secret_value() == "k" and "k" not in repr(s.ml_api_key)
 
 

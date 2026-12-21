@@ -3,6 +3,7 @@ import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 import { REGIONS } from "../shared/regions";
 import { btnGhost, btnPrimary } from "../shared/styles";
+import { Logo } from "../shared/Logo";
 import { ArrowRight, ChevronDown } from "../shared/tm";
 
 const NAV = [
@@ -89,9 +90,7 @@ export function Header() {
   return (
     <header className="sticky top-0 z-40 border-b border-white/40 bg-white/75 shadow-[0_2px_8px_rgba(0,0,0,0.12)] backdrop-blur-md">
       <div className="mx-auto flex h-16 w-full max-w-[1252px] items-center justify-between gap-4 px-4 sm:px-6 md:h-20 xl:px-4">
-        <Link to="/" onClick={close} className="text-2xl font-semibold tracking-tight text-ink/85 transition hover:text-navy sm:text-[28px]">
-          TrailMatch
-        </Link>
+        <Logo onClick={close} className="text-2xl sm:text-[28px]" size={38} />
 
         <nav className="hidden items-center gap-6 lg:flex" aria-label="Основна навігація">
           {NAV.map((n) => <NavItem key={n.to} {...n} />)}

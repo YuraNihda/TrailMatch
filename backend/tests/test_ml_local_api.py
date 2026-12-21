@@ -110,7 +110,8 @@ def test_quiz_max_distance_answer_reaches_the_model(client, Session, seeded, loc
 
 
 def test_settings_accept_local_mode():
-    s = Settings(environment="production", jwt_secret="x" * 40, ml_mode="local")
+    # payment_mode is explicit: CI exports PAYMENT_MODE=mock, which production rejects (BUG, Sprint 5).
+    s = Settings(environment="production", jwt_secret="x" * 40, ml_mode="local", payment_mode="disabled")
     assert s.ml_mode == "local" and s.ml_preference_adjustment is True
 
 

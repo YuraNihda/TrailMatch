@@ -32,6 +32,13 @@ export function RecommendedPage() {
             </p>
           )}
 
+          {data?.fallback === "low_confidence" && (
+            <p role="status" className="mx-auto mt-6 max-w-2xl rounded-xl border border-sky-200 bg-sky-50 p-3 text-center text-sm text-sky-900">
+              Ми не впевнені, що якийсь тур точно під вас. Показуємо популярні посильні тури. Уточніть відповіді
+              у квізі (бюджет, тривалість, інтереси), щоб отримати персональний підбір.
+            </p>
+          )}
+
           <div className="mt-10">
             {loading && <CardSkeletons />}
             {saved.isError && !fresh && <ErrorBox error={saved.error} onRetry={() => saved.refetch()} />}
@@ -50,7 +57,7 @@ export function RecommendedPage() {
                 {data.items.map((i) => (
                   <div key={i.card.departure_id} className="flex flex-col gap-3">
                     <TourCard c={i.card} recommended />
-                    {i.reasons.length > 0 && (
+                    {i.reasons.length > 0 && data.fallback !== "low_confidence" && (
                       <p className="px-2 text-xs leading-relaxed text-zinc-600">
                         <b className="text-olive">Чому саме цей тур:</b> {i.reasons.join("; ")}
                       </p>

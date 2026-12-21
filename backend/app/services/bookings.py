@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 from app.core.config import get_settings
 from app.core.errors import BusinessRuleViolation, Conflict, FeatureUnavailable, NotFound
 from app.models import (
-    Booking, BookingStatus, Departure, DepartureStatus, Payment, PaymentStatus, Tour, TourStatus, User,
+    Booking, BookingStatus, Departure, DepartureStatus, EmailOutbox, Payment, PaymentStatus, Tour, TourStatus, User,
 )
 from app.services.catalog import seats_taken_map
 
@@ -111,8 +111,25 @@ def pay_booking(db: Session, user: User, booking_id: uuid.UUID) -> Payment:
     if ok:
         booking.status = BookingStatus.confirmed
         booking.hold_expires_at = None
+        queue_confirmation_email(db, booking, user)
     db.commit()
     return payment
+
+
+def queue_confirmation_email(db: Session, booking: Booking, user: User) -> EmailOutbox:
+    """T-18: letter with the meeting point and the tour checklist, queued in the outbox."""
+    dep = booking.departure
+    tour = dep.tour
+    checklist = "\n".join(f"- {item}" for item in (tour.checklist or [])) or "- (чекліст буде надіслано додатково)"
+    body = (
+        f"Вітаємо, {user.full_name}! Бронювання підтверджено.\n\n"
+        f"Тур: {tour.title}\nДата початку: {dep.start_date.isoformat()}\nУчасників: {booking.participants}\n"
+        f"Точка збору: {dep.meeting_point or 'буде повідомлена менеджером'}\n\n"
+        f"Що взяти з собою:\n{checklist}\n"
+    )
+    row = EmailOutbox(booking_id=booking.id, to_email=user.email, subject=f"TrailMatch: підтвердження — {tour.title}", body=body)
+    db.add(row)
+    return row
 
 
 def _csv_safe(value: str | None) -> str:

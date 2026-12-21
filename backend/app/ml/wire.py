@@ -102,8 +102,15 @@ def popular_request(
 
 
 def parse_items(body: Any, known_ids: set[int]) -> list[Recommendation]:
-    """Parse the ML RecommendationResponse into backend recommendations."""
-    items = body.get("recommendations") if isinstance(body, dict) else None
+    """Parse the ML RecommendationResponse into backend recommendations.
+
+    Contract (model card, section "Контракт"): the list is under "recommendations"; "items" is accepted as the
+    legacy name used by the adapter tests and the first ML-service draft (BUG: contract drift, Sprint 5).
+    `departure_id` is optional: when it is missing the backend picks the earliest departure with free seats.
+    """
+    items = None
+    if isinstance(body, dict):
+        items = body.get("recommendations", body.get("items"))
 
     if not isinstance(items, list):
         raise ProviderError("ML response has no 'recommendations' list")
@@ -116,8 +123,9 @@ def parse_items(body: Any, known_ids: set[int]) -> list[Recommendation]:
 
         try:
             tour_id = int(str(item["tour_id"]))
-            departure_id = int(str(item["departure_id"]))
             score = float(item["score"])
+            raw_dep = item.get("departure_id")
+            departure_id = int(str(raw_dep)) if raw_dep is not None else None
         except (KeyError, TypeError, ValueError):
             continue
 

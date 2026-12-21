@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { Logo } from "../shared/Logo";
 
 const social =
   "flex h-8 w-8 items-center justify-center rounded-md bg-mist text-ink transition hover:bg-navy hover:text-white " +
@@ -10,9 +11,7 @@ export function Footer() {
   return (
     <footer className="bg-white">
       <div className="mx-auto flex w-full max-w-[1252px] flex-col items-center justify-between gap-6 px-4 py-10 sm:px-6 md:flex-row xl:px-4">
-        <Link to="/" className="text-2xl font-semibold tracking-tight text-ink/85 transition hover:text-navy sm:text-[28px]">
-          TrailMatch
-        </Link>
+        <Logo className="text-2xl sm:text-[28px]" size={38} />
 
         <nav className="flex flex-wrap items-center justify-center gap-x-7 gap-y-2" aria-label="Футер">
           <Link to="/tours" className={linkCls}>Тури</Link>

@@ -25,6 +25,8 @@ import joblib
 import numpy as np
 import pandas as pd
 
+from app.ml import pipeline as pipeline_v1
+from app.ml import pipeline_v2
 from app.ml.features import (
     CATEGORY_LABEL_UA,
     CITY_LABEL_UA,
@@ -34,7 +36,7 @@ from app.ml.features import (
     tour_features,
     user_features,
 )
-from app.ml.pipeline import CAT, FEATURES, add_features, hard_filter
+from app.ml.pipeline import CAT, FEATURES, hard_filter
 from app.ml.ports import (
     ANONYMOUS_PROFILE,
     Candidate,
@@ -73,6 +75,11 @@ class ModelInfo:
     metrics: dict = field(default_factory=dict, compare=False, hash=False)
     load_warnings: tuple[str, ...] = ()
     loaded_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
+    # "v1": ratio features (model 0.1.x, pipeline.py); "v2": + 9 match features (model 0.2.x, pipeline_v2.py).
+    feature_set: str = "v1"
+    # Decision threshold chosen on validation (metrics.json "threshold"); None = no low-confidence fallback.
+    threshold: float | None = None
+    model_version: str | None = None  # semantic version from metrics.json, e.g. "0.2.0"
 
 
 @dataclass(frozen=True)
@@ -104,7 +111,10 @@ class LocalModelRecommender:
             raise ProviderError("Loaded ML artifact is not a probabilistic classifier")
         self._model = model
         self.info = info
-        self.preference_adjustment = preference_adjustment
+        # v2 models learn the interest/city match themselves; adding the logit terms again would double-count.
+        self.preference_adjustment = preference_adjustment and info.feature_set == "v1"
+        self._pipe = pipeline_v2 if info.feature_set == "v2" else pipeline_v1
+        self._features = list(self._pipe.FEATURES)
 
     # ------------------------------------------------------------------ loading
     @classmethod
@@ -137,12 +147,19 @@ class LocalModelRecommender:
                 metrics = json.loads(Path(metrics_path).read_text(encoding="utf-8"))
             except ValueError:
                 log.warning("metrics.json is not valid JSON; continuing without metrics")
-        algorithm = metrics.get("best_model") or type(getattr(model, "steps", [[None, model]])[-1][1]).__name__
-        missing = [c for c in FEATURES if c not in list(getattr(model, "feature_names_in_", FEATURES))]
+        algorithm = (metrics.get("best_model") or metrics.get("selected_model")
+                     or type(getattr(model, "steps", [[None, model]])[-1][1]).__name__)
+        model_cols = list(getattr(model, "feature_names_in_", FEATURES))
+        feature_set = "v2" if "m_interest" in model_cols else "v1"
+        expected = pipeline_v2.FEATURES if feature_set == "v2" else FEATURES
+        missing = [c for c in expected if c not in model_cols]
         if missing:
             raise ProviderError(f"Model does not match pipeline FEATURES (missing {missing})")
+        thr = metrics.get("threshold")
         info = ModelInfo(name=ENGINE_NAME, version=digest[:12], sha256=digest, path=str(path),
-                         algorithm=str(algorithm), metrics=metrics, load_warnings=load_warnings)
+                         algorithm=str(algorithm), metrics=metrics, load_warnings=load_warnings,
+                         feature_set=feature_set, threshold=float(thr) if thr is not None else None,
+                         model_version=metrics.get("model_version"))
         log.info("Loaded ML model %s (%s) from %s", info.version, info.algorithm, path)
         return cls(model, info, preference_adjustment=preference_adjustment)
 
@@ -151,11 +168,11 @@ class LocalModelRecommender:
         df = pd.DataFrame(rows)
         for col in CAT:  # explicit NaN (not None) so SimpleImputer treats it as missing
             df[col] = df[col].astype(object).where(df[col].notna(), np.nan)
-        return add_features(df)
+        return self._pipe.add_features(df)
 
     def _predict(self, df: pd.DataFrame) -> np.ndarray:
         try:
-            return self._model.predict_proba(df[FEATURES])[:, 1]
+            return self._model.predict_proba(df[self._features])[:, 1]
         except Exception as exc:  # never leak sklearn internals to the API layer
             log.exception("ML inference failed")
             raise ProviderError("ML inference failed") from exc
@@ -241,7 +258,7 @@ class LocalModelRecommender:
         recs: list[Recommendation] = []
         for tid, (p, pi, ri, raw, adj) in best.items():
             pair = pairs[pi]
-            feats = clean_for_json(df.loc[ri, FEATURES].to_dict())
+            feats = clean_for_json(df.loc[ri, self._features].to_dict())
             interest_scores = {
                 str(df.at[i, "interest"]): round(float(proba[i]), 4)
                 for i in np.flatnonzero(owners_arr == pi)

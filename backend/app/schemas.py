@@ -114,6 +114,7 @@ class DepartureOut(BaseModel):
     capacity: int
     seats_left: int
     guide: GuideOut | None
+    meeting_point: str | None = None
 
 
 class TourBase(BaseModel):
@@ -209,6 +210,7 @@ class DepartureIn(StrictIn):
     price_uah: int = Field(gt=0, le=1_000_000)
     capacity: int = Field(gt=0, le=200)
     guide_id: int | None = None
+    meeting_point: str | None = Field(default=None, max_length=200)
 
 
 # ---------- bookings / payments ----------
@@ -294,6 +296,9 @@ class RecommendationsOut(BaseModel):
     is_mock: bool
     items: list[RecommendedTour]
     model_version: str | None = None  # sha256 prefix of model.joblib when ML_MODE=local
+    # Model contract fallback: "low_confidence" = no tour reached the model's decision threshold, so the items are
+    # popular tours instead of personal recommendations (the UI says so). None = items are the model's output.
+    fallback: Literal["low_confidence"] | None = None
 
 
 class SubmissionOut(BaseModel):

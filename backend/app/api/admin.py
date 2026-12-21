@@ -2,7 +2,7 @@ import uuid
 
 from fastapi import APIRouter, Depends, Query
 from fastapi.responses import Response
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.api.deps import manageable_tour, require_admin, require_staff
@@ -69,12 +69,13 @@ def create_departure(tour_id: int, body: DepartureIn, user: User = Depends(requi
         if not guide:
             raise NotFound("Guide not found")
     dep = Departure(tour_id=tour.id, guide_id=body.guide_id, start_date=body.start_date,
-                    price_uah=body.price_uah, capacity=body.capacity)
+                    price_uah=body.price_uah, capacity=body.capacity, meeting_point=body.meeting_point)
     db.add(dep)
     db.commit()
     return DepartureOut(id=dep.id, start_date=dep.start_date, price_uah=dep.price_uah,
                         capacity=dep.capacity, seats_left=dep.capacity,
-                        guide=GuideOut.model_validate(guide) if guide else None)
+                        guide=GuideOut.model_validate(guide) if guide else None,
+                        meeting_point=dep.meeting_point)
 
 
 @router.post("/guides", response_model=GuideOut, status_code=201)
@@ -185,3 +186,37 @@ def ml_prediction_logs(
     if kind:
         q = q.where(MlPredictionLog.kind == kind)
     return list(db.scalars(q))
+
+
+# ---- M-09 funnel and departure fill rate ----
+@router.get("/analytics/funnel")
+def funnel(user: User = Depends(require_staff), db: Session = Depends(get_db)):
+    """Booking funnel (created -> confirmed) and per-departure fill rate. Managers see only their own tours."""
+    from datetime import date
+    from app.models import QuizSubmission
+    booking_svc.expire_stale_holds(db)
+    db.commit()
+    scope = [] if user.role == Role.admin else [Tour.created_by == user.id]
+    rows = db.execute(
+        select(Booking, Departure, Tour).join(Departure, Booking.departure_id == Departure.id)
+        .join(Tour, Departure.tour_id == Tour.id).where(*scope)
+    ).all()
+    by_status = {s.value: 0 for s in BookingStatus}
+    fill: dict[int, dict] = {}
+    for b, d, t in rows:
+        by_status[b.status.value] += 1
+        item = fill.setdefault(d.id, {"departure_id": d.id, "tour_title": t.title, "start_date": d.start_date.isoformat(),
+                                      "capacity": d.capacity, "seats_taken": 0})
+        if b.status in (BookingStatus.confirmed, BookingStatus.pending_payment):
+            item["seats_taken"] += b.participants
+    for item in fill.values():
+        item["fill_rate"] = round(min(item["seats_taken"] / item["capacity"], 1.0), 3)
+    total = len(rows)
+    return {
+        "as_of": date.today().isoformat(),
+        "quiz_submissions": db.scalar(select(func.count()).select_from(QuizSubmission)) if user.role == Role.admin else None,
+        "bookings_created": total,
+        "bookings_by_status": by_status,
+        "conversion_to_paid": round(by_status["confirmed"] / total, 3) if total else 0.0,
+        "departures": sorted(fill.values(), key=lambda x: x["start_date"]),
+    }

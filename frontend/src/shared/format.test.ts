@@ -12,7 +12,8 @@ describe("format", () => {
 
 describe("messageFor", () => {
   it("maps backend error codes to Ukrainian text, never raw server text", () => {
-    expect(messageFor(new ApiError(409, "conflict", "Not enough free seats"))).toContain("місць");
+    // Word stem, not one grammatical form: the message says "місця вже зайняті" (BUG-07, Sprint 5).
+    expect(messageFor(new ApiError(409, "conflict", "Not enough free seats"))).toMatch(/місц/);
     expect(messageFor(new Error("boom"))).not.toContain("boom");
   });
 });

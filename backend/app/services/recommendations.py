@@ -165,6 +165,14 @@ def recommend_for_profile(db: Session, profile: UserProfile, user: User | None =
     recs = _own_departures(sanitize_output(raw, allowed, LIMIT), allowed)  # rules enforced AFTER ML too
     log_predictions(db, kind="recommend", provider=provider, recs=recs, candidates_count=len(allowed),
                     latency_ms=_ms(t0), profile=profile, user=user)
+    # Model contract: a recommendation below the decision threshold is not shown as personal. If none is left,
+    # the response falls back to popular (safety-filtered) tours and says so in `fallback`.
+    threshold = getattr(getattr(provider, "info", None), "threshold", None)
+    if threshold is not None:
+        recs = [r for r in recs if r.score >= threshold]
+        if not recs:
+            out = popular_tours(db, provider=provider)
+            return out.model_copy(update={"fallback": "low_confidence"})
     return _cards_for(db, recs, provider, allowed)
 
 

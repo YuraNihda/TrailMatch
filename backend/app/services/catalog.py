@@ -101,6 +101,7 @@ def tour_detail(db: Session, tour_id: int) -> TourDetail:
         DepartureOut(
             id=d.id, start_date=d.start_date, price_uah=d.price_uah, capacity=d.capacity,
             seats_left=max(d.capacity - taken.get(d.id, 0), 0), guide=GuideOut.model_validate(d.guide) if d.guide else None,
+            meeting_point=d.meeting_point,
         )
         for d in deps
     ])
